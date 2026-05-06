@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Steganography - Hide Your Secrets</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <!-- Background -->
+    <div class="bg-particles" id="particles"></div>
+
+    <div class="floating-elements">
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+    </div>
+
+    <div class="geometric-bg">
+        <div class="geo-shape geo-1"></div>
+        <div class="geo-shape geo-2"></div>
+        <div class="geo-shape geo-3"></div>
+        <div class="geo-shape geo-4"></div>
+        <div class="geo-shape geo-5"></div>
+    </div>
+
+    <div class="main-content">
+        <h1>Steganography</h1>
+
+        <!-- 🔒 ENCRYPT -->
+        <div class="container">
+            <div class="container-content">
+                <h2>🔒 Encrypt Text into Image</h2>
+
+                <form id="encryptForm">
+                    <div class="form-group">
+                        <input type="file" name="image" accept="image/*" required>
+                    </div>
+
+                    <div class="form-group">
+                        <textarea name="text" placeholder="Enter your secret message..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <input type="password" name="password" placeholder="Enter password" required>
+                    </div>
+
+                    <button type="submit" class="btn">Encrypt Message</button>
+                </form>
+
+                <a id="downloadLink" class="btn btn-secondary" style="display:none"></a>
+            </div>
+        </div>
+
+        <!-- 🔓 DECRYPT -->
+        <div class="container">
+            <div class="container-content">
+                <h2>🔓 Decrypt Text from Image</h2>
+
+                <form id="decryptForm">
+                    <div class="form-group">
+                        <input type="file" name="image" accept="image/*" required>
+                    </div>
+
+                    <div class="form-group">
+                        <input type="password" name="password" placeholder="Enter password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-secondary">Decrypt Message</button>
+                </form>
+
+                <div id="decodedText" style="display:none"></div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // 🔒 Encrypt
+    document.getElementById('encryptForm').onsubmit = async function (e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+        const res = await fetch('/encrypt', {
+            method: 'POST',
+            body: formData
+        });
+
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+
+        const link = document.getElementById('downloadLink');
+        link.href = url;
+        link.download = 'encoded_image.png';
+        link.style.display = 'inline-block';
+        link.textContent = '📥 Download Encoded Image';
+    };
+
+    // 🔓 Decrypt
+    document.getElementById('decryptForm').onsubmit = async function (e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+        const res = await fetch('/decrypt', {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await res.json();
+        const box = document.getElementById('decodedText');
+
+        box.style.display = 'block';
+
+        if (data.decoded_text) {
+            box.innerHTML = "<strong>✅ Message:</strong><br>" + data.decoded_text;
+        } else {
+            box.innerHTML = "<strong>❌ Error:</strong><br>" + data.error;
+        }
+    };
+
+    // ✨ Particles
+    function createParticles() {
+        const container = document.getElementById('particles');
+        for (let i = 0; i < 40; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.animationDelay = Math.random() * 30 + 's';
+            p.style.animationDuration = (Math.random() * 20 + 25) + 's';
+            container.appendChild(p);
+        }
+    }
+
+    function createGeometricShapes() {
+        const shapes = document.querySelectorAll('.geo-shape');
+        shapes.forEach((shape, i) => {
+            shape.style.left = Math.random() * 100 + '%';
+            shape.style.top = Math.random() * 100 + '%';
+            shape.style.animationDelay = i * 2 + 's';
+        });
+    }
+
+    createParticles();
+    createGeometricShapes();
+</script>
+
+</body>
+</html>
